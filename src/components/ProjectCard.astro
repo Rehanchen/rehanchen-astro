@@ -1,0 +1,202 @@
+---
+import { withBase } from '../utils/paths';
+
+interface Props {
+  slug: string;
+  index: number;
+  title: string;
+  subtitle?: string;
+  date: Date;
+  category: string;
+  summary: string;
+  keywords: string[];
+  hasPdf?: boolean;
+}
+
+const {
+  slug,
+  index,
+  title,
+  subtitle,
+  date,
+  category,
+  summary,
+  keywords,
+  hasPdf = false,
+} = Astro.props;
+
+const formattedDate = date.toLocaleDateString('en-US', {
+  year: 'numeric',
+  month: 'short',
+  day: 'numeric',
+  timeZone: 'UTC',
+});
+
+const paddedIndex = String(index).padStart(2, '0');
+---
+
+<article class="project-card" data-category={category}>
+  <a href={withBase(`/projects/${slug}/`)} class="card-link" id={`project-card-${slug}`}>
+    <div class="card-meta-row">
+      <div class="card-meta-left">
+        <span class="card-index">{paddedIndex}</span>
+        <span class="category-badge" data-category={category}>{category}</span>
+        {hasPdf && <span class="pdf-indicator">PDF Thesis</span>}
+      </div>
+      <time class="card-date" datetime={date.toISOString().slice(0, 10)}>
+        {formattedDate}
+      </time>
+    </div>
+
+    <h3 class="card-title">{title}</h3>
+    {subtitle && <p class="card-subtitle">{subtitle}</p>}
+
+    <p class="card-summary">{summary}</p>
+
+    <div class="card-footer-row">
+      <div class="card-keywords">
+        {keywords.map((kw) => <span class="keyword-chip">{kw}</span>)}
+      </div>
+      <span class="card-cta" aria-hidden="true">
+        Read case study <span class="cta-arrow">→</span>
+      </span>
+    </div>
+  </a>
+</article>
+
+<style>
+  .project-card {
+    background-color: var(--bg-card);
+    border: 1px solid var(--border-subtle);
+    border-radius: var(--radius-md);
+    box-shadow: var(--shadow-sm);
+    transition:
+      transform var(--transition-smooth),
+      box-shadow var(--transition-smooth),
+      border-color var(--transition-smooth),
+      background-color var(--transition-smooth);
+  }
+
+  .project-card:hover {
+    transform: translateY(-2px);
+    background-color: var(--bg-card-hover);
+    border-color: var(--border-strong);
+    box-shadow: var(--shadow-md);
+  }
+
+  .card-link {
+    display: block;
+    padding: 1.5rem 1.6rem;
+  }
+
+  .card-meta-row {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.5rem;
+    margin-bottom: 0.75rem;
+  }
+
+  .card-meta-left {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.5rem;
+  }
+
+  .card-index {
+    font-family: var(--font-mono);
+    font-size: 0.76rem;
+    color: var(--text-muted);
+  }
+
+  .pdf-indicator {
+    font-family: var(--font-mono);
+    font-size: 0.72rem;
+    padding: 0.16rem 0.48rem;
+    border-radius: 4px;
+    border: 1px solid var(--border-strong);
+    color: var(--text-secondary);
+  }
+
+  .card-date {
+    font-family: var(--font-mono);
+    font-size: 0.78rem;
+    color: var(--text-muted);
+  }
+
+  .card-title {
+    margin: 0;
+    font-family: var(--font-serif);
+    font-size: 1.32rem;
+    font-weight: 500;
+    line-height: 1.32;
+    letter-spacing: -0.012em;
+    color: var(--text-primary);
+    transition: color var(--transition-fast);
+  }
+
+  .project-card:hover .card-title {
+    color: var(--accent);
+  }
+
+  .card-subtitle {
+    margin: 0.3rem 0 0;
+    font-size: 0.88rem;
+    font-weight: 600;
+    color: var(--text-secondary);
+  }
+
+  .card-summary {
+    margin: 0.7rem 0 1.1rem;
+    font-size: 0.95rem;
+    line-height: 1.66;
+    color: var(--text-secondary);
+  }
+
+  .card-footer-row {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.75rem;
+    padding-top: 0.95rem;
+    border-top: 1px solid var(--border-subtle);
+  }
+
+  .card-keywords {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.4rem;
+  }
+
+  .card-cta {
+    font-size: 0.84rem;
+    font-weight: 600;
+    color: var(--accent);
+    white-space: nowrap;
+    display: inline-flex;
+    align-items: center;
+    gap: 0.25rem;
+  }
+
+  .cta-arrow {
+    display: inline-block;
+    transition: transform var(--transition-fast);
+  }
+
+  .project-card:hover .cta-arrow {
+    transform: translateX(3px);
+  }
+
+  @media (max-width: 640px) {
+    .card-link {
+      padding: 1.25rem 1.15rem;
+    }
+
+    .card-title {
+      font-size: 1.18rem;
+    }
+  }
+</style>

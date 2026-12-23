@@ -1,0 +1,98 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import { SITE } from '../data/site';
+import { withBase } from '../utils/paths';
+
+const pdfUrl = withBase(SITE.cvPdf);
+---
+
+<BaseLayout
+  title="Curriculum Vitae"
+  description="Curriculum Vitae of Weijie Chen — User Researcher & Research Analyst."
+>
+  <section class="cv-header">
+    <div class="container">
+      <div class="cv-toolbar">
+        <div>
+          <span class="eyebrow">CURRICULUM VITAE</span>
+          <h1 class="display-title">Weijie Chen — CV</h1>
+        </div>
+
+        <div class="cv-actions">
+          <a href={pdfUrl} id="cv-download-btn" class="btn btn-primary" download>
+            Download PDF
+          </a>
+          <a href={pdfUrl} id="cv-open-tab-btn" class="btn btn-outline" target="_blank" rel="noopener">
+            Open in New Tab ↗
+          </a>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="cv-viewer-section">
+    <div class="container">
+      <div class="pdf-frame-wrap">
+        <object
+          data={pdfUrl}
+          type="application/pdf"
+          class="pdf-frame"
+          aria-label="Weijie Chen Curriculum Vitae PDF"
+        >
+          <div class="pdf-fallback">
+            <p>Your browser does not support inline PDF preview.</p>
+            <a href={pdfUrl} class="btn btn-primary" target="_blank" rel="noopener">
+              Open CV PDF Directly
+            </a>
+          </div>
+        </object>
+      </div>
+    </div>
+  </section>
+</BaseLayout>
+
+<style>
+  .cv-header {
+    padding: 2.8rem 0 1.6rem;
+  }
+
+  .cv-toolbar {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: flex-end;
+    justify-content: space-between;
+    gap: 1.2rem;
+  }
+
+  .cv-actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.65rem;
+  }
+
+  .cv-viewer-section {
+    padding-bottom: 1rem;
+  }
+
+  .pdf-frame-wrap {
+    background: var(--bg-card);
+    border: 1px solid var(--border-subtle);
+    border-radius: var(--radius-md);
+    overflow: hidden;
+    box-shadow: var(--shadow-md);
+  }
+
+  .pdf-frame {
+    width: 100%;
+    height: 78vh;
+    min-height: 540px;
+    border: none;
+    display: block;
+  }
+
+  .pdf-fallback {
+    padding: 3rem 1.5rem;
+    text-align: center;
+    color: var(--text-secondary);
+  }
+</style>

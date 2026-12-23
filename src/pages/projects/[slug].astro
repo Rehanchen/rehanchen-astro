@@ -1,0 +1,298 @@
+---
+import { getCollection, render } from 'astro:content';
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import { withBase } from '../../utils/paths';
+
+export async function getStaticPaths() {
+  const sorted = (await getCollection('projects')).sort(
+    (a, b) => b.data.date.valueOf() - a.data.date.valueOf()
+  );
+
+  return sorted.map((entry, idx) => ({
+    params: { slug: entry.id },
+    props: {
+      entry,
+      newerPost: idx > 0 ? sorted[idx - 1] : null,
+      olderPost: idx < sorted.length - 1 ? sorted[idx + 1] : null,
+    },
+  }));
+}
+
+const { entry, newerPost, olderPost } = Astro.props;
+const { Content } = await render(entry);
+
+const formattedDate = entry.data.date.toLocaleDateString('en-US', {
+  year: 'numeric',
+  month: 'long',
+  day: 'numeric',
+  timeZone: 'UTC',
+});
+
+const categoryAnchor = entry.data.category.toLowerCase().replace(/\s+/g, '-');
+---
+
+<BaseLayout title={entry.data.title} description={entry.data.summary}>
+  <article class="case-study">
+    <header class="case-header">
+      <div class="container-narrow">
+        <nav class="breadcrumb" aria-label="Breadcrumb">
+          <a href={withBase('/')} id="breadcrumb-home">Home</a>
+          <span aria-hidden="true">/</span>
+          <a href={withBase(`/project_experience/#${categoryAnchor}`)} id="breadcrumb-category">
+            {entry.data.category}
+          </a>
+        </nav>
+
+        <h1 class="display-title case-title">{entry.data.title}</h1>
+        {entry.data.subtitle && <p class="case-subtitle">{entry.data.subtitle}</p>}
+
+        <!-- Structured Case Study Overview Bar -->
+        <dl class="overview-grid">
+          <div class="overview-cell">
+            <dt>Discipline</dt>
+            <dd>
+              <a
+                href={withBase(`/project_experience/#${categoryAnchor}`)}
+                class="category-badge"
+                data-category={entry.data.category}
+              >
+                {entry.data.category}
+              </a>
+            </dd>
+          </div>
+          <div class="overview-cell">
+            <dt>Context / Domain</dt>
+            <dd>{entry.data.domain}</dd>
+          </div>
+          <div class="overview-cell">
+            <dt>Completed</dt>
+            <dd>
+              <time datetime={entry.data.date.toISOString().slice(0, 10)}>{formattedDate}</time>
+            </dd>
+          </div>
+          <div class="overview-cell overview-wide">
+            <dt>Key Methods &amp; Focus</dt>
+            <dd class="overview-chips">
+              {entry.data.keywords.map((kw: string) => <span class="keyword-chip">{kw}</span>)}
+            </dd>
+          </div>
+        </dl>
+      </div>
+    </header>
+
+    <div class="container-narrow case-body">
+      <div class="prose">
+        <Content />
+      </div>
+
+      {
+        entry.data.attachmentPdf && (
+          <aside class="attachment-card" aria-label="Attached research document">
+            <div class="attachment-info">
+              <span class="eyebrow">FULL PAPER / THESIS ATTACHMENT</span>
+              <h2 class="attachment-title">
+                {entry.data.attachmentLabel || 'Download Full Research Paper (PDF)'}
+              </h2>
+            </div>
+            <a
+              href={withBase(entry.data.attachmentPdf)}
+              id="case-pdf-download-btn"
+              class="btn btn-primary"
+              target="_blank"
+              rel="noopener"
+            >
+              Open PDF ↗
+            </a>
+          </aside>
+        )
+      }
+
+      <nav class="adjacent-nav" aria-label="Adjacent case studies">
+        {
+          newerPost ? (
+            <a
+              href={withBase(`/projects/${newerPost.id}/`)}
+              id="nav-newer-project"
+              class="adjacent-card"
+            >
+              <span class="adjacent-dir">← Newer Project</span>
+              <span class="adjacent-title">{newerPost.data.title}</span>
+            </a>
+          ) : (
+            <div />
+          )
+        }
+
+        {
+          olderPost && (
+            <a
+              href={withBase(`/projects/${olderPost.id}/`)}
+              id="nav-older-project"
+              class="adjacent-card adjacent-right"
+            >
+              <span class="adjacent-dir">Older Project →</span>
+              <span class="adjacent-title">{olderPost.data.title}</span>
+            </a>
+          )
+        }
+      </nav>
+    </div>
+  </article>
+</BaseLayout>
+
+<style>
+  .case-header {
+    padding: 3rem 0 2rem;
+    border-bottom: 1px solid var(--border-subtle);
+  }
+
+  .breadcrumb {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.45rem;
+    font-family: var(--font-mono);
+    font-size: 0.77rem;
+    color: var(--text-muted);
+    margin-bottom: 0.85rem;
+  }
+
+  .breadcrumb a:hover {
+    color: var(--accent);
+    text-decoration: underline;
+    text-underline-offset: 3px;
+  }
+
+  .case-title {
+    font-size: clamp(1.75rem, 3.3vw, 2.55rem);
+  }
+
+  .case-subtitle {
+    margin: 0.55rem 0 0;
+    font-size: 1.08rem;
+    font-weight: 500;
+    color: var(--text-secondary);
+  }
+
+  .overview-grid {
+    margin: 1.8rem 0 0;
+    padding: 1.25rem 1.4rem;
+    background: var(--bg-card);
+    border: 1px solid var(--border-subtle);
+    border-radius: var(--radius-md);
+    box-shadow: var(--shadow-sm);
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 1.1rem 1.4rem;
+  }
+
+  .overview-wide {
+    grid-column: 1 / -1;
+    padding-top: 0.9rem;
+    border-top: 1px solid var(--border-subtle);
+  }
+
+  .overview-cell dt {
+    font-family: var(--font-mono);
+    font-size: 0.72rem;
+    text-transform: uppercase;
+    letter-spacing: 0.06em;
+    color: var(--text-muted);
+    margin-bottom: 0.35rem;
+  }
+
+  .overview-cell dd {
+    margin: 0;
+    font-size: 0.9rem;
+    font-weight: 500;
+    color: var(--text-primary);
+  }
+
+  .overview-chips {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.4rem;
+  }
+
+  .case-body {
+    padding-top: 2rem;
+  }
+
+  .attachment-card {
+    margin-top: 2.4rem;
+    padding: 1.35rem 1.5rem;
+    background: var(--bg-card);
+    border: 1px solid var(--border-strong);
+    border-radius: var(--radius-md);
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 1rem;
+  }
+
+  .attachment-title {
+    margin: 0.3rem 0 0;
+    font-family: var(--font-serif);
+    font-size: 1.12rem;
+    font-weight: 500;
+    color: var(--text-primary);
+  }
+
+  .adjacent-nav {
+    margin-top: 3rem;
+    padding-top: 1.8rem;
+    border-top: 1px solid var(--border-subtle);
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 1rem;
+  }
+
+  .adjacent-card {
+    padding: 1.1rem 1.25rem;
+    background: var(--bg-card);
+    border: 1px solid var(--border-subtle);
+    border-radius: var(--radius-md);
+    display: flex;
+    flex-direction: column;
+    gap: 0.35rem;
+    transition: all var(--transition-fast);
+  }
+
+  .adjacent-card:hover {
+    border-color: var(--border-strong);
+    transform: translateY(-1px);
+    box-shadow: var(--shadow-sm);
+  }
+
+  .adjacent-right {
+    text-align: right;
+  }
+
+  .adjacent-dir {
+    font-family: var(--font-mono);
+    font-size: 0.75rem;
+    color: var(--accent);
+  }
+
+  .adjacent-title {
+    font-family: var(--font-serif);
+    font-size: 1.02rem;
+    font-weight: 500;
+    color: var(--text-primary);
+    line-height: 1.35;
+  }
+
+  @media (max-width: 660px) {
+    .overview-grid {
+      grid-template-columns: 1fr;
+    }
+
+    .adjacent-nav {
+      grid-template-columns: 1fr;
+    }
+
+    .adjacent-right {
+      text-align: left;
+    }
+  }
+</style>

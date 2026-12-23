@@ -1,0 +1,266 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import { SITE } from '../data/site';
+import { withBase } from '../utils/paths';
+---
+
+<BaseLayout
+  title="Self Introduction"
+  description="Self introduction of Weijie Chen — an introvert in pursuit of the answer across user research, social evaluation, and digital product design."
+>
+  <section class="intro-hero">
+    <div class="container-narrow">
+      <div class="intro-top-row">
+        <div>
+          <span class="eyebrow">ABOUT ME · SELF INTRODUCTION</span>
+          <h1 class="display-title">Self Introduction</h1>
+          <p class="lead-copy">{SITE.tagline}</p>
+        </div>
+
+        <div class="lang-switch" role="tablist" aria-label="Biography language">
+          <button
+            type="button"
+            role="tab"
+            id="lang-btn-en"
+            data-lang="en"
+            aria-selected="true"
+            class="lang-pill is-active"
+          >
+            English
+          </button>
+          <button
+            type="button"
+            role="tab"
+            id="lang-btn-zh"
+            data-lang="zh"
+            aria-selected="false"
+            class="lang-pill"
+          >
+            中文
+          </button>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="intro-content">
+    <div class="container-narrow intro-layout">
+      <div class="bio-column">
+        <!-- English Bio (Original text preserved) -->
+        <div id="bio-panel-en" class="prose">
+          <blockquote>
+            <p>
+              Two roads diverged in a wood, and I—<br />
+              I took the one less traveled by,<br />
+              And that has made all the difference.
+            </p>
+          </blockquote>
+
+          <p>
+            Hi, I am <strong>Weijie Chen</strong>. I have nearly 4 years of working experience as a research analyst. I have been involved in various programs such as user research, social research (including third-party evaluations), and business analysis. These programs require adopting both qualitative and quantitative methods to collect data, analyze findings, and deliver reports that achieve analytical goals.
+          </p>
+
+          <p>
+            Being a member of digital product design teams has also become an important part of my work experience, spanning B2B, B2C, and ToG software development—each with distinct research directions and focuses. These projects have not only given me diverse design experiences and enriched my understanding of digital interface design, but also often made me reflect: <em>Am I doing things right? And what truly defines good user-centered design?</em>
+          </p>
+
+          <p>
+            It is precisely this productive tension that leads me to continually re-examine my experiences and explore how to create better, more grounded designs. Perhaps, along the way, I will find the answer.
+          </p>
+        </div>
+
+        <!-- Chinese Bio (Restored bilingual support from original template) -->
+        <div id="bio-panel-zh" class="prose" hidden>
+          <blockquote>
+            <p>
+              黄色的树林里分出两条路，<br />
+              而我选择了人迹更少的一条，<br />
+              从此决定了我一生的道路。
+            </p>
+          </blockquote>
+
+          <p>
+            你好，我是 <strong>陈伟洁（Weijie Chen）</strong>。我拥有近 4 年的研究分析工作经验，参与过用户研究、社会调研（如政府公共服务与财政绩效第三方评估）以及业务数据分析等多类项目，擅长综合运用定性与定量研究方法完成数据采集、建模分析与洞察报告产出。
+          </p>
+
+          <p>
+            作为数字化产品设计团队的一员，我也深度参与了 B2B、B2C 与 ToG 等不同类型软件系统的研发与体验设计。不同业务场景下的研究重心让我积累了多元的界面与交互设计经验，也常常促使我思考：<em>我做的设计决策真正切中问题了吗？什么才是真正以用户为中心的好设计？</em>
+          </p>
+
+          <p>
+            正是这种追问推动着我不断审视过往经验，去探索更严谨、更有温度的产品与研究方法——或许在持续求索的过程中，终会找到那个答案。
+          </p>
+        </div>
+      </div>
+
+      <aside class="capabilities-card" aria-label="Methods and contact">
+        <img
+          src={withBase(SITE.avatar)}
+          alt="Weijie Chen"
+          class="intro-avatar"
+          width="112"
+          height="112"
+        />
+
+        <div class="cap-group">
+          <h2 class="cap-heading">Qualitative Methods</h2>
+          <p class="cap-list">User Interviews · Focus Groups · Persona &amp; Journey Mapping · Usability Testing · Rapid Prototyping</p>
+        </div>
+
+        <div class="cap-group">
+          <h2 class="cap-heading">Quantitative &amp; Analytical</h2>
+          <p class="cap-list">Questionnaire &amp; Quota Design · Behavioral Clustering · ANOVA &amp; Mediation Modeling · SPSS · Performance Indicator Frameworks</p>
+        </div>
+
+        <div class="cap-actions">
+          <a href={withBase('/cv/')} id="about-view-cv-btn" class="btn btn-primary">
+            View CV (PDF)
+          </a>
+          <a href={`mailto:${SITE.email}`} id="about-email-btn" class="btn btn-outline">
+            {SITE.email}
+          </a>
+        </div>
+      </aside>
+    </div>
+  </section>
+</BaseLayout>
+
+<style>
+  .intro-hero {
+    padding: 3.4rem 0 1.9rem;
+    border-bottom: 1px solid var(--border-subtle);
+  }
+
+  .intro-top-row {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: flex-end;
+    justify-content: space-between;
+    gap: 1.2rem;
+  }
+
+  .lang-switch {
+    display: inline-flex;
+    padding: 0.22rem;
+    border-radius: var(--radius-sm);
+    background: var(--bg-surface);
+    border: 1px solid var(--border-subtle);
+  }
+
+  .lang-pill {
+    padding: 0.36rem 0.85rem;
+    border-radius: 4px;
+    border: none;
+    background: transparent;
+    color: var(--text-secondary);
+    font-size: 0.83rem;
+    font-weight: 600;
+    cursor: pointer;
+    transition: all var(--transition-fast);
+  }
+
+  .lang-pill.is-active {
+    background: var(--bg-card);
+    color: var(--text-primary);
+    box-shadow: var(--shadow-sm);
+  }
+
+  .intro-content {
+    padding: 2.4rem 0 1rem;
+  }
+
+  .intro-layout {
+    display: grid;
+    grid-template-columns: minmax(0, 1.55fr) minmax(240px, 0.85fr);
+    gap: 2.4rem;
+    align-items: start;
+  }
+
+  .capabilities-card {
+    background: var(--bg-card);
+    border: 1px solid var(--border-subtle);
+    border-radius: var(--radius-md);
+    padding: 1.45rem;
+    box-shadow: var(--shadow-sm);
+    display: flex;
+    flex-direction: column;
+    gap: 1.15rem;
+  }
+
+  .intro-avatar {
+    width: 84px;
+    height: 84px;
+    border-radius: 50%;
+    object-fit: cover;
+    border: 1px solid var(--border-strong);
+  }
+
+  .cap-heading {
+    margin: 0 0 0.35rem;
+    font-family: var(--font-mono);
+    font-size: 0.75rem;
+    text-transform: uppercase;
+    letter-spacing: 0.06em;
+    color: var(--accent);
+  }
+
+  .cap-list {
+    margin: 0;
+    font-size: 0.87rem;
+    line-height: 1.62;
+    color: var(--text-secondary);
+  }
+
+  .cap-actions {
+    display: flex;
+    flex-direction: column;
+    gap: 0.55rem;
+    padding-top: 0.4rem;
+    border-top: 1px solid var(--border-subtle);
+  }
+
+  @media (max-width: 780px) {
+    .intro-layout {
+      grid-template-columns: 1fr;
+    }
+  }
+</style>
+
+<script>
+  function initLangSwitch() {
+    const btnEn = document.getElementById('lang-btn-en');
+    const btnZh = document.getElementById('lang-btn-zh');
+    const panelEn = document.getElementById('bio-panel-en');
+    const panelZh = document.getElementById('bio-panel-zh');
+    if (!btnEn || !btnZh || !panelEn || !panelZh) return;
+
+    function setLang(lang: 'en' | 'zh') {
+      const isZh = lang === 'zh';
+      btnEn!.classList.toggle('is-active', !isZh);
+      btnEn!.setAttribute('aria-selected', String(!isZh));
+      btnZh!.classList.toggle('is-active', isZh);
+      btnZh!.setAttribute('aria-selected', String(isZh));
+
+      if (isZh) {
+        panelEn!.setAttribute('hidden', '');
+        panelZh!.removeAttribute('hidden');
+      } else {
+        panelZh!.setAttribute('hidden', '');
+        panelEn!.removeAttribute('hidden');
+      }
+    }
+
+    if (!btnEn.dataset.bound) {
+      btnEn.dataset.bound = 'true';
+      btnEn.addEventListener('click', () => setLang('en'));
+      btnZh.addEventListener('click', () => setLang('zh'));
+    }
+
+    if (window.location.hash === '#zh') {
+      setLang('zh');
+    }
+  }
+
+  initLangSwitch();
+  document.addEventListener('astro:after-swap', initLangSwitch);
+</script>

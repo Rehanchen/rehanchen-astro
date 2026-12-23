@@ -1,0 +1,380 @@
+---
+import { getCollection } from 'astro:content';
+import BaseLayout from '../layouts/BaseLayout.astro';
+import ProjectCard from '../components/ProjectCard.astro';
+import { SITE } from '../data/site';
+import { withBase } from '../utils/paths';
+
+const allProjects = (await getCollection('projects')).sort(
+  (a, b) => b.data.date.valueOf() - a.data.date.valueOf()
+);
+
+const categories = [
+  'All',
+  'User Research',
+  'Research Analyst',
+  'Psychological Research',
+] as const;
+
+const counts: Record<string, number> = {
+  All: allProjects.length,
+  'User Research': allProjects.filter((p) => p.data.category === 'User Research').length,
+  'Research Analyst': allProjects.filter((p) => p.data.category === 'Research Analyst').length,
+  'Psychological Research': allProjects.filter((p) => p.data.category === 'Psychological Research').length,
+};
+---
+
+<BaseLayout>
+  <!-- Editorial Hero -->
+  <section class="hero-section">
+    <div class="container hero-grid">
+      <div class="hero-copy">
+        <span class="eyebrow">WEIJIE CHEN · RESEARCH &amp; PRODUCT DESIGN</span>
+        <h1 class="display-title">
+          Exploring human needs, public service insights, and thoughtful digital interfaces.
+        </h1>
+        <p class="lead-copy">
+          Hi, I am <strong>Weijie Chen</strong> — a research analyst and user researcher with nearly four years of experience across qualitative &amp; quantitative research, third-party policy evaluation, and B2B, B2C, and ToG digital product design.
+        </p>
+
+        <div class="hero-actions">
+          <a href="#selected-work" id="hero-explore-btn" class="btn btn-primary">
+            Explore Case Studies
+          </a>
+          <a href={withBase('/self-introduction/')} id="hero-about-btn" class="btn btn-outline">
+            Self Introduction
+          </a>
+          <a href={withBase('/cv/')} id="hero-cv-btn" class="btn btn-outline">
+            Curriculum Vitae
+          </a>
+        </div>
+      </div>
+
+      <aside class="profile-card" aria-label="About Weijie Chen">
+        <div class="profile-top">
+          <a href={withBase('/self-introduction/')} id="sidebar-avatar-link" class="avatar-frame">
+            <img
+              src={withBase(SITE.avatar)}
+              alt="Portrait of Weijie Chen"
+              width="88"
+              height="88"
+              loading="eager"
+            />
+          </a>
+          <div class="profile-identity">
+            <h2 class="profile-name">
+              <a href={withBase('/self-introduction/')} id="sidebar-about-link">{SITE.shortTitle}</a>
+            </h2>
+            <p class="profile-quote">“{SITE.tagline}”</p>
+          </div>
+        </div>
+
+        <dl class="profile-facts">
+          <div class="fact-row">
+            <dt>Practice</dt>
+            <dd>User Research · Policy &amp; Data Analysis · UX Prototyping</dd>
+          </div>
+          <div class="fact-row">
+            <dt>Contexts</dt>
+            <dd>B2B SaaS, B2C Mobile Apps, ToG Public Services</dd>
+          </div>
+          <div class="fact-row">
+            <dt>Contact</dt>
+            <dd>
+              <a href={`mailto:${SITE.email}`} id="profile-email-link" class="profile-email">
+                {SITE.email}
+              </a>
+            </dd>
+          </div>
+        </dl>
+      </aside>
+    </div>
+  </section>
+
+  <!-- Research Focus Strip -->
+  <section class="domains-section" aria-label="Research domains">
+    <div class="container">
+      <div class="domains-grid">
+        {
+          SITE.domains.map((domain, idx) => (
+            <div class="domain-item">
+              <span class="domain-index">0{idx + 1}</span>
+              <h2 class="domain-title">{domain.name}</h2>
+              <p class="domain-desc">{domain.summary}</p>
+            </div>
+          ))
+        }
+      </div>
+    </div>
+  </section>
+
+  <!-- Selected Projects & Research Feed -->
+  <section class="work-section" id="selected-work">
+    <div class="container">
+      <div class="work-header">
+        <div>
+          <span class="eyebrow">CASE STUDIES &amp; RESEARCH ARCHIVE</span>
+          <h2 class="section-heading">Selected Research &amp; Project Experience</h2>
+        </div>
+
+        <div class="filter-bar" role="tablist" aria-label="Filter projects by discipline">
+          {
+            categories.map((cat) => {
+              const slugId = cat.toLowerCase().replace(/\s+/g, '-');
+              return (
+                <button
+                  type="button"
+                  role="tab"
+                  id={`home-filter-${slugId}`}
+                  data-filter={cat}
+                  aria-selected={cat === 'All' ? 'true' : 'false'}
+                  class:list={['filter-pill', { 'is-active': cat === 'All' }]}
+                >
+                  <span>{cat}</span>
+                  <span class="filter-count">{counts[cat]}</span>
+                </button>
+              );
+            })
+          }
+        </div>
+      </div>
+
+      <div class="projects-list" id="home-projects-list">
+        {
+          allProjects.map((project, index) => (
+            <ProjectCard
+              slug={project.id}
+              index={index + 1}
+              title={project.data.title}
+              subtitle={project.data.subtitle}
+              date={project.data.date}
+              category={project.data.category}
+              summary={project.data.summary}
+              keywords={project.data.keywords}
+              hasPdf={Boolean(project.data.attachmentPdf)}
+            />
+          ))
+        }
+      </div>
+    </div>
+  </section>
+</BaseLayout>
+
+<style>
+  .hero-section {
+    padding: 3.75rem 0 2.75rem;
+  }
+
+  .hero-grid {
+    display: grid;
+    grid-template-columns: minmax(0, 1.55fr) minmax(280px, 0.9fr);
+    gap: 2.5rem;
+    align-items: start;
+  }
+
+  .hero-actions {
+    margin-top: 1.75rem;
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.7rem;
+  }
+
+  .profile-card {
+    background-color: var(--bg-card);
+    border: 1px solid var(--border-subtle);
+    border-radius: var(--radius-md);
+    padding: 1.45rem 1.5rem;
+    box-shadow: var(--shadow-sm);
+  }
+
+  .profile-top {
+    display: flex;
+    align-items: center;
+    gap: 1rem;
+    padding-bottom: 1.1rem;
+    border-bottom: 1px solid var(--border-subtle);
+  }
+
+  .avatar-frame {
+    width: 72px;
+    height: 72px;
+    border-radius: 50%;
+    overflow: hidden;
+    flex-shrink: 0;
+    border: 1px solid var(--border-strong);
+  }
+
+  .avatar-frame img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+  }
+
+  .profile-name {
+    margin: 0;
+    font-family: var(--font-serif);
+    font-size: 1.2rem;
+    font-weight: 600;
+  }
+
+  .profile-name a:hover {
+    color: var(--accent);
+  }
+
+  .profile-quote {
+    margin: 0.2rem 0 0;
+    font-family: var(--font-serif);
+    font-style: italic;
+    font-size: 0.93rem;
+    color: var(--text-secondary);
+  }
+
+  .profile-facts {
+    margin: 1rem 0 0;
+    display: flex;
+    flex-direction: column;
+    gap: 0.7rem;
+  }
+
+  .fact-row {
+    display: grid;
+    grid-template-columns: 74px minmax(0, 1fr);
+    gap: 0.6rem;
+    font-size: 0.86rem;
+  }
+
+  .fact-row dt {
+    font-family: var(--font-mono);
+    font-size: 0.75rem;
+    text-transform: uppercase;
+    letter-spacing: 0.05em;
+    color: var(--text-muted);
+    padding-top: 0.12rem;
+  }
+
+  .fact-row dd {
+    margin: 0;
+    color: var(--text-secondary);
+    line-height: 1.5;
+  }
+
+  .profile-email {
+    color: var(--accent);
+    font-weight: 500;
+  }
+
+  .profile-email:hover {
+    text-decoration: underline;
+    text-underline-offset: 3px;
+  }
+
+  /* Domains strip */
+  .domains-section {
+    padding: 1.25rem 0 2.5rem;
+  }
+
+  .domains-grid {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 1.25rem;
+    padding: 1.4rem 0;
+    border-top: 1px solid var(--border-subtle);
+    border-bottom: 1px solid var(--border-subtle);
+  }
+
+  .domain-item {
+    padding-right: 0.5rem;
+  }
+
+  .domain-index {
+    font-family: var(--font-mono);
+    font-size: 0.74rem;
+    color: var(--accent);
+  }
+
+  .domain-title {
+    margin: 0.25rem 0 0.35rem;
+    font-family: var(--font-serif);
+    font-size: 1.12rem;
+    font-weight: 500;
+  }
+
+  .domain-desc {
+    margin: 0;
+    font-size: 0.88rem;
+    line-height: 1.6;
+    color: var(--text-secondary);
+  }
+
+  /* Projects list */
+  .work-section {
+    padding: 1.25rem 0 1rem;
+  }
+
+  .work-header {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: flex-end;
+    justify-content: space-between;
+    gap: 1.25rem;
+    margin-bottom: 1.5rem;
+  }
+
+  .projects-list {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 1.25rem;
+  }
+
+  @media (max-width: 920px) {
+    .hero-grid {
+      grid-template-columns: 1fr;
+      gap: 1.75rem;
+    }
+
+    .domains-grid {
+      grid-template-columns: 1fr;
+      gap: 1.15rem;
+    }
+
+    .projects-list {
+      grid-template-columns: 1fr;
+    }
+  }
+
+  @media (max-width: 640px) {
+    .hero-section {
+      padding: 2.3rem 0 1.8rem;
+    }
+  }
+</style>
+
+<script>
+  function initHomeFilters() {
+    const list = document.getElementById('home-projects-list');
+    if (!list) return;
+    const buttons = document.querySelectorAll<HTMLButtonElement>('[id^="home-filter-"]');
+    const cards = list.querySelectorAll<HTMLElement>('.project-card');
+
+    buttons.forEach((btn) => {
+      if (btn.dataset.bound) return;
+      btn.dataset.bound = 'true';
+      btn.addEventListener('click', () => {
+        const selected = btn.dataset.filter || 'All';
+        buttons.forEach((b) => {
+          const active = b === btn;
+          b.classList.toggle('is-active', active);
+          b.setAttribute('aria-selected', active ? 'true' : 'false');
+        });
+
+        cards.forEach((card) => {
+          const match = selected === 'All' || card.dataset.category === selected;
+          card.style.display = match ? '' : 'none';
+        });
+      });
+    });
+  }
+
+  initHomeFilters();
+  document.addEventListener('astro:after-swap', initHomeFilters);
+</script>

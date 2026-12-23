@@ -1,0 +1,75 @@
+---
+import { ClientRouter } from 'astro:transitions';
+import Header from '../components/Header.astro';
+import Footer from '../components/Footer.astro';
+import { SITE } from '../data/site';
+import { withBase } from '../utils/paths';
+import '../styles/global.css';
+
+interface Props {
+  title?: string;
+  description?: string;
+}
+
+const { title, description = SITE.description } = Astro.props;
+const pageTitle = title ? `${title} · ${SITE.shortTitle}` : `${SITE.shortTitle} · ${SITE.role}`;
+const canonicalURL = new URL(Astro.url.pathname, Astro.site ?? 'https://rehanchen.github.io');
+---
+
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <link rel="icon" type="image/x-icon" href={withBase('/img/favicon.ico')} />
+    <link rel="apple-touch-icon" href={withBase('/img/apple-touch-icon.png')} />
+    <link rel="canonical" href={canonicalURL.toString()} />
+
+    <title>{pageTitle}</title>
+    <meta name="description" content={description} />
+    <meta name="author" content={SITE.shortTitle} />
+
+    <!-- Open Graph -->
+    <meta property="og:type" content="website" />
+    <meta property="og:title" content={pageTitle} />
+    <meta property="og:description" content={description} />
+    <meta property="og:url" content={canonicalURL.toString()} />
+
+    <!-- Editorial Google Fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500&family=Newsreader:ital,opsz,wght@0,6..72,400;0,6..72,500;0,6..72,600;1,6..72,400&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap"
+      rel="stylesheet"
+    />
+
+    <!-- Flash-free Theme Initialization -->
+    <script is:inline>
+      (function () {
+        function getPreferredTheme() {
+          try {
+            var saved = localStorage.getItem('wc-theme');
+            if (saved === 'dark' || saved === 'light') return saved;
+          } catch (e) {}
+          return window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light';
+        }
+        document.documentElement.setAttribute('data-theme', getPreferredTheme());
+
+        document.addEventListener('astro:before-swap', function (ev) {
+          var current = document.documentElement.getAttribute('data-theme') || getPreferredTheme();
+          ev.newDocument.documentElement.setAttribute('data-theme', current);
+        });
+      })();
+    </script>
+
+    <ClientRouter />
+  </head>
+  <body>
+    <a href="#main-content" class="skip-link">Skip to main content</a>
+    <Header />
+    <main id="main-content">
+      <slot />
+    </main>
+    <Footer />
+  </body>
+</html>
